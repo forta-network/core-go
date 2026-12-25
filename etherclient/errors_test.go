@@ -71,7 +71,11 @@ func TestDebugTraceCall_RefusedCallIsNotRetried(t *testing.T) {
 		{"blob fee cap, erigon", -32000, "tracing failed: max fee per blob gas too low: address 0xf1, maxFeePerBlobGas: 1 < blobGasPrice: 2"},
 		{"upper case message", -32000, "EIP-7702 transaction with empty auth list"},
 		{"revert", 3, "execution reverted: paused"},
-		{"crash", -32603, "method handler crashed"},
+		{"blob hash version, arbitrum", -32000, "tracing failed: blob 0 has invalid hash version"},
+		{"set code without authorizations, erigon", -32000, "tracing failed: SetCode transaction must have at least one authorization"},
+		{"set code that creates a contract, erigon", -32000, "tracing failed: contract creation not allowed with type4 txs"},
+		{"crash, erigon", -32000, "method handler crashed"},
+		{"crash, arbitrum", -32000, "tracing panicked: runtime error: invalid memory address or nil pointer dereference"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
