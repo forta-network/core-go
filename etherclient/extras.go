@@ -90,6 +90,9 @@ type TracedLog struct {
 	Data    hexutil.Bytes  `json:"data"`
 }
 
+// DebugTraceCall simulates the transaction. A call that the node refuses fails at once
+// with the error of the node. Other failures are retried for up to a minute, except the
+// ones that are permanent for every method.
 func (ec *etherClient) DebugTraceCall(
 	ctx context.Context, req *TraceCallTransaction,
 	block any, traceCallConfig TraceCallConfig,
@@ -108,6 +111,7 @@ func (ec *etherClient) DebugTraceCall(
 		MinBackoff:     ec.retryInterval,
 		MaxElapsedTime: 1 * time.Minute,
 		MaxBackoff:     ec.retryInterval,
+		IsPermanent:    isRefusedTraceCall,
 	})
 }
 
