@@ -42,9 +42,14 @@ var refusedTraceCallErrors = []string{
 	"blob transaction missing blob hashes",
 	"blob transaction has too many blobs",
 	"blob transaction of type create",
+	"invalid hash version", // a blob hash
 	"eip-7702 transaction with empty auth list",
+	"must have at least one authorization", // the same, erigon
 	"eip-7702 transaction cannot be used to create contract",
-	"method handler crashed",
+	"contract creation not allowed with type4", // the same, erigon
+	// The node crashes on the fields of the transaction, e.g. a blob hash without a fee cap.
+	"method handler crashed", // erigon
+	"tracing panicked",       // arbitrum
 }
 
 // isRefusedTraceCall tells if the node answered that it cannot simulate the
