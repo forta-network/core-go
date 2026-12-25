@@ -21,6 +21,9 @@ type retryOptions struct {
 	MaxElapsedTime time.Duration
 	MinBackoff     time.Duration
 	MaxBackoff     time.Duration
+	// IsPermanent tells which errors of this method are not retried, in addition to
+	// the ones that are permanent for every method.
+	IsPermanent func(err error) bool
 }
 
 func (ec *etherClient) withBackoff(
@@ -33,6 +36,7 @@ func (ec *etherClient) withBackoff(
 	bo.InitialInterval = backoffInitialInterval
 	bo.MaxInterval = backoffMaxInterval
 	bo.MaxElapsedTime = backoffMaxElapsedTime
+	var isPermanent func(error) bool
 	if options != nil {
 		opts := options[0]
 		if opts.MinBackoff > 0 {
@@ -44,6 +48,7 @@ func (ec *etherClient) withBackoff(
 		if opts.MaxElapsedTime > 0 {
 			bo.MaxElapsedTime = opts.MaxElapsedTime
 		}
+		isPermanent = opts.IsPermanent
 	}
 	err := backoff.Retry(func() error {
 		if ctx.Err() != nil {
@@ -69,7 +74,7 @@ func (ec *etherClient) withBackoff(
 			// Move onto the next provider.
 			ec.provider.Next()
 		}
-		return handleRetryErr(ctx, method, opErr)
+		return handleRetryErr(ctx, method, opErr, isPermanent)
 	}, bo)
 	if err != nil {
 		logrus.WithError(err).WithField("method", method).Error("retry failed with error")
